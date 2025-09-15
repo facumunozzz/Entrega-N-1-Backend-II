@@ -1,16 +1,22 @@
 import { model, Schema } from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";  
 
-const carritoCollections = 'carrito';
+const carritoCollections = "carritos";
 
 const carritoSchema = new Schema({
-    descripcion: {
-        type: String,
-        require: true
+  descripcion: {
+    type: String,
+    required: true,
+  },
+  productos: [
+    {
+      productoId: { type: Schema.Types.ObjectId, ref: "productos" }, 
+      cantidad: { type: Number, default: 1 },
     },
-    productos: {
-        type: Number,
-        default: 0
-    }
-})
+  ],
+});
 
-export const CarritoModel = model(carritoCollections, carritoSchema)
+carritoSchema.plugin(mongoosePaginate);
+export const CarritoModel = model(carritoCollections, carritoSchema);
+
+

@@ -1,13 +1,14 @@
-import { Common } from "./common.dao.js"
+import { Common } from "./common.dao.js";
 
 export class ProductosDao extends Common {
-
-    async getById(id){
-        try{
-            const result = await this.model.findOne({ id})
-            return result
-        } catch(e){
-            return null
-        }
+  async getPaginated(query = {}, options = { page: 1, limit: 10 }) {
+    try {
+      return await this.model.paginate(query, options);
+    } catch (e) {
+      console.error("Error en getPaginated:", e.message);
+      return null;
     }
+  }
 }
+
+

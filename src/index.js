@@ -4,7 +4,14 @@ import path from 'node:path'
 import VistaRoute from './routes/vistas.router.js'
 import ProductsRoute from './routes/products.route.js'
 import CarritoRoute from './routes/carts.route.js'
-import { connectToMongo } from './connections/mongo.js'
+import connectToMongo from './connections/mongo.js'
+import dotenv from 'dotenv'
+import passport from 'passport'
+import initializePassport from "./config/passport.config.js";
+import SessionsRoute from "./routes/sessions.route.js";
+import UsersRoute from "./routes/users.route.js";
+
+dotenv.config()
 
 const app = express()
 
@@ -18,9 +25,15 @@ app.use(express.urlencoded({ extended: true }))
 app.use('/api/products',ProductsRoute)
 app.use('/api/carrito',CarritoRoute)
 app.use('/', VistaRoute)
+app.use("/api/users", UsersRoute);
+
+initializePassport();
+app.use(passport.initialize());
+
+app.use("/api/sessions", SessionsRoute);
 
 connectToMongo()
 
 app.listen(8080, () => {
-    console.log('Servidor ON')
+    console.log('Servidor ON en el puerto 8080')
 })
