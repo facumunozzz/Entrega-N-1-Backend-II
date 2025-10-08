@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { ProductosDao } from "../models/dao/productos.dao.js";
 import { ProductosModel } from "../models/productos.model.js";
+import passport from "passport";
+import { authorization } from "../middlewares/authorization.js";
+
 
 const route = Router();
 
@@ -32,21 +35,21 @@ route.post("/", async (req, res) => {
   res.status(201).json({ mensaje: "se creó el producto", payload: result });
 });
 
-// ⚠️ Esta ruta habría que replantearla: no existe "materias" en el modelo
-route.post("/:aid/asignar/:mid", async (req, res) => {
-  const { aid, mid } = req.params;
-  const product = await ProductosService.getById(aid);
-
-  if (!product) {
-    return res.status(404).json({ mensaje: "Producto no encontrado" });
+route.post(
+  "/",
+  passport.authenticate("jwt", { session: false }),
+  authorization(["admin"]),
+  async (req, res) => {
+    const { nombre, categoria, precio, stock } = req.body;
+    const result = await ProductosService.create({
+      nombre,
+      categoria,
+      precio,
+      stock,
+    });
+    res.status(201).json({ mensaje: "Producto creado", payload: result });
   }
-
-  // 🚨 Esto NO existe en tu modelo actual
-  // product.materias.push({ carritoId: mid });
-
-  const productoActualizado = await ProductosService.update(aid, product);
-  res.json({ mensaje: "se agregó al carrito", payload: productoActualizado });
-});
+);
 
 // Actualizar producto
 route.put("/:id", async (req, res) => {
@@ -57,10 +60,15 @@ route.put("/:id", async (req, res) => {
 });
 
 // Eliminar producto
-route.delete("/:id", async (req, res) => {
-  const { id } = req.params;
-  await ProductosService.delete(id);
-  res.status(200).json({ mensaje: "se eliminó un producto" });
-});
+route.delete(
+  "/:id",
+  passport.authenticate("jwt", { session: false }),
+  authorization(["admin"]),
+  async (req, res) => {
+    const { id } = req.params;
+    await ProductosService.delete(id);
+    res.status(200).json({ mensaje: "Producto eliminado" });
+  }
+);
 
 export default route;

@@ -1,8 +1,9 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Strategy as JWTStrategy, ExtractJwt } from "passport-jwt";
-import { UserModel } from "../models/user.model.js";
-import { createHash, isValidPassword } from "../utils/hash.js";
+import { UserRepository } from "../repositories/user.repository.js";
+
+const userRepo = new UserRepository();
 
 const initializePassport = () => {
   passport.use(
@@ -12,47 +13,41 @@ const initializePassport = () => {
       async (req, email, password, done) => {
         try {
           const { first_name, last_name, age } = req.body;
-          let user = await UserModel.findOne({ email });
-          if (user) return done(null, false, { message: "Usuario ya existe" });
 
-          const newUser = await UserModel.create({
+          // Usa el repository en lugar del modelo directo
+          const newUser = await userRepo.registerUser({
             first_name,
             last_name,
             email,
             age,
-            password: createHash(password),
+            password,
           });
 
           return done(null, newUser);
         } catch (err) {
-          return done(err);
+          // Si el usuario ya existe o hay error de validación
+          return done(null, false, { message: err.message });
         }
       }
     )
   );
 
-  // 📌 Estrategia para login
   passport.use(
     "login",
     new LocalStrategy(
       { usernameField: "email", session: false },
       async (email, password, done) => {
         try {
-          const user = await UserModel.findOne({ email });
-          if (!user) return done(null, false, { message: "Usuario no encontrado" });
-
-          if (!isValidPassword(user, password))
-            return done(null, false, { message: "Contraseña incorrecta" });
-
+          // Validación de login con el repository
+          const user = await userRepo.validateUser(email, password);
           return done(null, user);
         } catch (err) {
-          return done(err);
+          return done(null, false, { message: err.message });
         }
       }
     )
   );
 
-  // 📌 Estrategia JWT
   passport.use(
     "jwt",
     new JWTStrategy(
@@ -62,6 +57,7 @@ const initializePassport = () => {
       },
       async (jwt_payload, done) => {
         try {
+          // El token contiene al usuario completo, lo retornamos directamente
           return done(null, jwt_payload.user);
         } catch (err) {
           return done(err, false);
