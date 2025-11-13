@@ -10,6 +10,7 @@ import passport from 'passport'
 import initializePassport from "./config/passport.config.js";
 import SessionsRoute from "./routes/sessions.route.js";
 import UsersRoute from "./routes/users.route.js";
+import MocksRoute from "./routes/mocks.router.js";
 
 dotenv.config()
 
@@ -26,6 +27,7 @@ app.use('/api/products',ProductsRoute)
 app.use('/api/carrito',CarritoRoute)
 app.use('/', VistaRoute)
 app.use("/api/users", UsersRoute);
+app.use("/api/mocks", MocksRoute);
 
 initializePassport();
 app.use(passport.initialize());
