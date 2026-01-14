@@ -106,4 +106,57 @@ route.post("/reset/:token", async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/sessions/register:
+ *   post:
+ *     summary: Registra un nuevo usuario
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               first_name:
+ *                 type: string
+ *               last_name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Usuario creado correctamente
+ *       400:
+ *         description: Error de validación
+ */
+
+/**
+ * @swagger
+ * /api/sessions/login:
+ *   post:
+ *     summary: Inicia sesión y devuelve un token JWT
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Token JWT generado
+ *       401:
+ *         description: Credenciales inválidas
+ */
+
+
 export default route;

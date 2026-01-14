@@ -11,6 +11,7 @@ import initializePassport from "./config/passport.config.js";
 import SessionsRoute from "./routes/sessions.route.js";
 import UsersRoute from "./routes/users.route.js";
 import MocksRoute from "./routes/mocks.router.js";
+import { swaggerSpecs, swaggerUi } from "./config/swagger.js";
 
 dotenv.config()
 
@@ -28,6 +29,7 @@ app.use('/api/carrito',CarritoRoute)
 app.use('/', VistaRoute)
 app.use("/api/users", UsersRoute);
 app.use("/api/mocks", MocksRoute);
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 
 initializePassport();
 app.use(passport.initialize());

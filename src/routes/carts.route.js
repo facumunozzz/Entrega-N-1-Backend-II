@@ -5,7 +5,6 @@ import passport from "passport";
 import { authorization } from "../middlewares/authorization.js";
 import { ProductosModel } from "../models/productos.model.js";
 import { TicketModel } from "../models/ticket.model.js";
-import { ProductosModel } from "../models/productos.model.js";
 
 const route = Router();
 const CarritoService = new CarritoDao(CarritoModel);
